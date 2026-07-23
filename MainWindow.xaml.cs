@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace VisualPinball.CommandCenter;
@@ -10,23 +11,81 @@ namespace VisualPinball.CommandCenter;
 public partial class MainWindow : Window
 {
     private readonly DatabaseService _database = new();
+    private readonly SettingsService _settings = new();
+    private readonly CabinetDiscoveryService _discovery = new();
+    private readonly CabinetScannerService _scanner = new();
     private readonly ObservableCollection<GameRecord> _games = new();
+    private readonly DispatcherTimer _searchTimer;
+    private readonly DispatcherTimer _clockTimer;
     private GameRecord? _selected;
     private string? _databasePath;
-    private readonly DispatcherTimer _searchTimer;
+    private CabinetPaths _paths = new();
 
     public MainWindow()
     {
         InitializeComponent();
         GamesGrid.ItemsSource = _games;
+
         _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(280) };
-        _searchTimer.Tick += async (_, _) => { _searchTimer.Stop(); await RefreshGamesAsync(SearchBox.Text); };
-        Loaded += async (_, _) =>
+        _searchTimer.Tick += async (_, _) =>
         {
-            var candidates = new[] { @"D:\PinUPSystem\PUPDatabase.db", @"C:\PinUPSystem\PUPDatabase.db" };
-            var found = candidates.FirstOrDefault(File.Exists);
-            if (found != null) await OpenDatabaseAsync(found);
+            _searchTimer.Stop();
+            await RefreshGamesAsync(SearchBox.Text);
         };
+
+        _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _clockTimer.Tick += (_, _) => UpdateClock();
+        _clockTimer.Start();
+        UpdateClock();
+
+        Loaded += async (_, _) => await InitializeAsync();
+    }
+
+    private void UpdateClock()
+    {
+        ClockText.Text = DateTime.Now.ToString("h:mm tt");
+        DateText.Text = DateTime.Now.ToString("MMM d, yyyy").ToUpperInvariant();
+    }
+
+    private async Task InitializeAsync()
+    {
+        SetActivity(
+            "Command Center started",
+            "Discovering cabinet software",
+            "Protected database access ready",
+            "Quick Scan available");
+
+        _paths = await _settings.LoadAsync();
+
+        if (File.Exists(_paths.DatabasePath))
+        {
+            await OpenDatabaseAsync(_paths.DatabasePath);
+            await RunDashboardScanAsync(showDialog: false);
+            return;
+        }
+
+        StatusText.Text = "Discovering cabinet software...";
+        var progress = new Progress<string>(s =>
+        {
+            StatusText.Text = s;
+        });
+
+        _paths = await _discovery.DiscoverAsync(_paths, progress);
+        await _settings.SaveAsync(_paths);
+
+        if (File.Exists(_paths.DatabasePath))
+        {
+            await OpenDatabaseAsync(_paths.DatabasePath);
+            await RunDashboardScanAsync(showDialog: false);
+        }
+        else
+        {
+            DatabaseStateText.Text = "OFFLINE";
+            DatabaseSizeText.Text = "SELECT DATABASE";
+            HealthScoreText.Text = "42";
+            HealthStatusText.Text = "SETUP NEEDED";
+            StatusText.Text = "No Popper database found. Open the Games page and select PUPDatabase.db.";
+        }
     }
 
     private async Task OpenDatabaseAsync(string path)
@@ -34,40 +93,91 @@ public partial class MainWindow : Window
         try
         {
             _databasePath = path;
+            _paths.DatabasePath = path;
+            _paths.PinUpSystemFolder = Path.GetDirectoryName(path) ?? string.Empty;
+            await _settings.SaveAsync(_paths);
+
             DatabasePathText.Text = path;
-            StatusText.Text = "Loading cabinet database…";
+            StatusText.Text = "Loading cabinet database...";
+
             await RefreshGamesAsync();
+            var stats = await _database.LoadDashboardStatsAsync(path);
+            UpdateDashboard(stats, path);
+
             StatusText.Text = "Database connected. Safe editing mode enabled.";
+            ActivityDatabaseText.Text = "Popper database connected";
+            SetActivity(
+                "Popper database connected",
+                $"{stats.GameCount:N0} games loaded",
+                $"{stats.EmulatorCount:N0} emulators configured",
+                "Protected editing mode enabled");
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Database Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            StatusText.Text = "Database connection failed.";
+            DatabaseStateText.Text = "ERROR";
+            DatabaseSizeText.Text = "CONNECTION FAILED";
+            HealthStatusText.Text = "ATTENTION";
+        }
+    }
+
+    private void UpdateDashboard(DashboardStats stats, string path)
+    {
+        GameCountText.Text = stats.GameCount.ToString("N0");
+        EmulatorCountText.Text = stats.EmulatorCount.ToString("N0");
+        PlaylistCountText.Text = stats.PlaylistCount.ToString("N0");
+        VisibleGamesText.Text = $"{stats.VisibleGameCount:N0} VISIBLE";
+        DatabaseStateText.Text = "CONNECTED";
+
+        var file = new FileInfo(path);
+        DatabaseSizeText.Text = $"{file.Length / 1024d / 1024d:0.00} MB";
+
+        HealthHeadlineText.Text = "Cabinet Foundation Connected";
+        HealthDescriptionText.Text =
+            $"{stats.GameCount:N0} games across {stats.EmulatorCount:N0} emulators are connected.";
     }
 
     private async Task RefreshGamesAsync(string? search = null)
     {
         if (_databasePath is null) return;
+
         var loaded = await _database.LoadGamesAsync(_databasePath, search);
         _games.Clear();
         foreach (var game in loaded) _games.Add(game);
-        GameCountText.Text = loaded.Count.ToString("N0");
     }
 
     private async void OpenDatabase_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "PinUP Popper Database|PUPDatabase.db;*.db|SQLite Database|*.db", Title = "Open PUPDatabase.db" };
-        if (dialog.ShowDialog() == true) await OpenDatabaseAsync(dialog.FileName);
+        var dialog = new OpenFileDialog
+        {
+            Filter = "PinUP Popper Database|PUPDatabase.db;*.db|SQLite Database|*.db",
+            Title = "Open PUPDatabase.db"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            await OpenDatabaseAsync(dialog.FileName);
+            await RunDashboardScanAsync(showDialog: false);
+        }
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) { _searchTimer.Stop(); _searchTimer.Start(); }
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _searchTimer.Stop();
+        _searchTimer.Start();
+    }
 
     private void GamesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         _selected = GamesGrid.SelectedItem as GameRecord;
         if (_selected is null) return;
+
         SelectedTitle.Text = _selected.GameDisplay;
         DisplayNameBox.Text = _selected.GameDisplay;
         FileNameBox.Text = _selected.GameFileName;
-        YearBox.Text = _selected.GameYear?.ToString() ?? "";
-        PlayersBox.Text = _selected.NumPlayers?.ToString() ?? "";
+        YearBox.Text = _selected.GameYear?.ToString() ?? string.Empty;
+        PlayersBox.Text = _selected.NumPlayers?.ToString() ?? string.Empty;
         ManufacturerBox.Text = _selected.Manufact;
         RomBox.Text = _selected.ROM;
         CategoryBox.Text = _selected.Category;
@@ -78,10 +188,20 @@ public partial class MainWindow : Window
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
-        if (_selected is null) return;
+        if (_selected is null)
+        {
+            MessageBox.Show(
+                "Select a game before saving.",
+                "No Game Selected",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
         try
         {
             var backup = _database.CreateBackup();
+
             _selected.GameDisplay = DisplayNameBox.Text.Trim();
             _selected.GameFileName = FileNameBox.Text.Trim();
             _selected.GameYear = int.TryParse(YearBox.Text, out var year) ? year : null;
@@ -92,16 +212,147 @@ public partial class MainWindow : Window
             _selected.GameTheme = ThemeBox.Text.Trim();
             _selected.DesignedBy = DesignerBox.Text.Trim();
             _selected.Notes = NotesBox.Text;
+
             await _database.SaveGameAsync(_selected);
             GamesGrid.Items.Refresh();
+
             StatusText.Text = $"Saved GameID {_selected.GameID}. Backup: {backup}";
+            SetActivity(
+                $"{_selected.GameDisplay} updated",
+                "Automatic database backup created",
+                "Database changes saved safely",
+                "Dashboard statistics remain connected");
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Save Error", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Save Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
     {
-        try { StatusText.Text = $"Backup created: {_database.CreateBackup()}"; }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Backup Error", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        try
+        {
+            var backup = _database.CreateBackup();
+            StatusText.Text = $"Backup created: {backup}";
+            SetActivity(
+                "Database backup completed",
+                Path.GetFileName(backup),
+                "Original database unchanged",
+                "Recovery point ready");
+
+            MessageBox.Show(
+                $"Backup created successfully:\n\n{backup}",
+                "Backup Complete",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Backup Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void DashboardNav_Click(object sender, RoutedEventArgs e)
+    {
+        DashboardPage.Visibility = Visibility.Visible;
+        LibraryPage.Visibility = Visibility.Collapsed;
+        StatusText.Text = "Dashboard ready.";
+    }
+
+    private void LibraryNav_Click(object sender, RoutedEventArgs e)
+    {
+        DashboardPage.Visibility = Visibility.Collapsed;
+        LibraryPage.Visibility = Visibility.Visible;
+        StatusText.Text = _databasePath is null
+            ? "Open a PUPDatabase.db to populate the library."
+            : "Game Library connected.";
+    }
+
+    private void ComingSoon_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            MessageBox.Show(
+                $"{button.Content}\n\nThis module will use the same approved Command Center HUD style.",
+                "Module Preview",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+    }
+
+    private async void QuickScan_Click(object sender, RoutedEventArgs e)
+    {
+        await RunDashboardScanAsync(showDialog: true);
+    }
+
+    private async Task RunDashboardScanAsync(bool showDialog)
+    {
+        try
+        {
+            StatusText.Text = "Discovering cabinet paths...";
+            HealthStatusText.Text = "SCANNING";
+
+            var progress = new Progress<string>(s =>
+            {
+                StatusText.Text = s;
+            });
+
+            _paths = await _discovery.DiscoverAsync(_paths, progress);
+            await _settings.SaveAsync(_paths);
+
+            if (_databasePath is null && File.Exists(_paths.DatabasePath))
+                await OpenDatabaseAsync(_paths.DatabasePath);
+
+            var report = await _scanner.ScanAsync(_paths, progress);
+
+            HealthScoreText.Text = report.HealthScore.ToString();
+            HealthStatusText.Text = report.HealthScore switch
+            {
+                >= 95 => "EXCELLENT",
+                >= 85 => "VERY GOOD",
+                >= 70 => "GOOD",
+                >= 50 => "ATTENTION",
+                _ => "SETUP NEEDED"
+            };
+
+            HealthHeadlineText.Text = HealthStatusText.Text;
+            HealthDescriptionText.Text =
+                $"{report.FoundComponentCount} of {report.TotalComponentCount} cabinet components detected.";
+
+            SetActivity(
+                $"Quick Scan completed — {report.HealthScore}%",
+                $"{report.FoundComponentCount} of {report.TotalComponentCount} components found",
+                report.DatabaseFound ? "Popper database verified" : "Popper database needs attention",
+                report.VpxFound ? "Visual Pinball X verified" : "Visual Pinball X needs attention");
+
+            StatusText.Text =
+                $"Quick Scan complete: {report.FoundComponentCount}/{report.TotalComponentCount} components found.";
+
+            if (showDialog)
+            {
+                MessageBox.Show(
+                    string.Join("\n", report.Messages),
+                    $"Quick Scan — {report.HealthScore}%",
+                    MessageBoxButton.OK,
+                    report.HealthScore >= 70
+                        ? MessageBoxImage.Information
+                        : MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            HealthStatusText.Text = "SCAN ERROR";
+            MessageBox.Show(
+                ex.Message,
+                "Quick Scan Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            StatusText.Text = "Quick Scan failed.";
+        }
+    }
+    private void SetActivity(string first, string second, string third, string fourth)
+    {
+        ActivityDatabaseText.Text = first;
     }
 }
