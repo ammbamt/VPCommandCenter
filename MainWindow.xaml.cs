@@ -14,12 +14,16 @@ public partial class MainWindow : Window
     private readonly SettingsService _settings = new();
     private readonly CabinetDiscoveryService _discovery = new();
     private readonly CabinetScannerService _scanner = new();
+    private readonly HealthEngineService _healthEngine = new();
+    private readonly HealthHistoryService _healthHistory = new();
     private readonly ObservableCollection<GameRecord> _games = new();
     private readonly DispatcherTimer _searchTimer;
     private readonly DispatcherTimer _clockTimer;
     private GameRecord? _selected;
     private string? _databasePath;
     private CabinetPaths _paths = new();
+    private DashboardStats? _dashboardStats;
+    private HealthReport? _lastHealthReport;
 
     public MainWindow()
     {
@@ -102,6 +106,7 @@ public partial class MainWindow : Window
 
             await RefreshGamesAsync();
             var stats = await _database.LoadDashboardStatsAsync(path);
+            _dashboardStats = stats;
             UpdateDashboard(stats, path);
 
             StatusText.Text = "Database connected. Safe editing mode enabled.";
@@ -255,35 +260,61 @@ public partial class MainWindow : Window
 
     private void DashboardNav_Click(object sender, RoutedEventArgs e)
     {
-        DashboardPage.Visibility = Visibility.Visible;
-        LibraryPage.Visibility = Visibility.Collapsed;
+        ShowPage(DashboardPage);
         StatusText.Text = "Dashboard ready.";
     }
 
     private void LibraryNav_Click(object sender, RoutedEventArgs e)
     {
-        DashboardPage.Visibility = Visibility.Collapsed;
-        LibraryPage.Visibility = Visibility.Visible;
+        ShowPage(LibraryPage);
         StatusText.Text = _databasePath is null
             ? "Open a PUPDatabase.db to populate the library."
             : "Game Library connected.";
     }
 
-    private void ComingSoon_Click(object sender, RoutedEventArgs e)
+    private async void HealthNav_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button)
-        {
-            MessageBox.Show(
-                $"{button.Content}\n\nThis module will use the same approved Command Center HUD style.",
-                "Module Preview",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
+        ShowPage(HealthPage);
+        HealthStatusBarText.Text = "Cabinet Intelligence ready.";
+
+        var history = await _healthHistory.LoadAsync();
+        HealthHistoryList.ItemsSource = history
+            .OrderByDescending(x => x.ScanTimeUtc)
+            .Take(6)
+            .ToArray();
+
+        if (_lastHealthReport is not null)
+            DisplayHealthReport(_lastHealthReport);
     }
 
-    private async void QuickScan_Click(object sender, RoutedEventArgs e)
+    private void ShowPage(UIElement page)
     {
-        await RunDashboardScanAsync(showDialog: true);
+        DashboardPage.Visibility = page == DashboardPage
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        LibraryPage.Visibility = page == LibraryPage
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        HealthPage.Visibility = page == HealthPage
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    private void ComingSoon_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button)
+            return;
+
+        string moduleName =
+            button.Tag?.ToString()
+            ?? button.Content?.ToString()
+            ?? "This module";
+
+        MessageBox.Show(
+            $"{moduleName}\n\nThis module will use the same approved Command Center HUD style.",
+            "Module Preview",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 
     private async Task RunDashboardScanAsync(bool showDialog)
@@ -305,37 +336,47 @@ public partial class MainWindow : Window
                 await OpenDatabaseAsync(_paths.DatabasePath);
 
             var report = await _scanner.ScanAsync(_paths, progress);
+            var health = _healthEngine.Evaluate(_paths, report, _dashboardStats);
+            _lastHealthReport = health;
+            await _healthHistory.SaveAsync(health);
 
-            HealthScoreText.Text = report.HealthScore.ToString();
-            HealthStatusText.Text = report.HealthScore switch
-            {
-                >= 95 => "EXCELLENT",
-                >= 85 => "VERY GOOD",
-                >= 70 => "GOOD",
-                >= 50 => "ATTENTION",
-                _ => "SETUP NEEDED"
-            };
-
-            HealthHeadlineText.Text = HealthStatusText.Text;
+            HealthScoreText.Text = health.OverallScore.ToString();
+            HealthStatusText.Text = health.Status;
+            HealthHeadlineText.Text = health.Status;
             HealthDescriptionText.Text =
-                $"{report.FoundComponentCount} of {report.TotalComponentCount} cabinet components detected.";
+                $"{health.HealthyCount} checks healthy; {health.AttentionCount} need attention.";
+
+            DisplayHealthReport(health);
 
             SetActivity(
-                $"Quick Scan completed — {report.HealthScore}%",
-                $"{report.FoundComponentCount} of {report.TotalComponentCount} components found",
-                report.DatabaseFound ? "Popper database verified" : "Popper database needs attention",
-                report.VpxFound ? "Visual Pinball X verified" : "Visual Pinball X needs attention");
+                $"Health scan completed — {health.OverallScore}%",
+                $"{health.HealthyCount} checks healthy",
+                $"{health.AttentionCount} items need attention",
+                report.DatabaseFound
+                    ? "Popper database verified"
+                    : "Popper database needs attention");
 
             StatusText.Text =
-                $"Quick Scan complete: {report.FoundComponentCount}/{report.TotalComponentCount} components found.";
+                $"Health scan complete: {health.OverallScore}% — {health.Status}.";
+            HealthStatusBarText.Text = StatusText.Text;
 
             if (showDialog)
             {
+                var attention = health.Findings
+                    .Where(f => f.Severity is HealthSeverity.Warning or HealthSeverity.Critical)
+                    .Take(8)
+                    .Select(f => $"{f.StatusIcon} {f.Title}: {f.Detail}")
+                    .ToArray();
+
+                string body = attention.Length == 0
+                    ? "All evaluated cabinet checks passed."
+                    : string.Join("\n\n", attention);
+
                 MessageBox.Show(
-                    string.Join("\n", report.Messages),
-                    $"Quick Scan — {report.HealthScore}%",
+                    body,
+                    $"Cabinet Health — {health.OverallScore}% {health.Status}",
                     MessageBoxButton.OK,
-                    report.HealthScore >= 70
+                    health.OverallScore >= 70
                         ? MessageBoxImage.Information
                         : MessageBoxImage.Warning);
             }
@@ -351,6 +392,60 @@ public partial class MainWindow : Window
             StatusText.Text = "Quick Scan failed.";
         }
     }
+    private async void HealthScan_Click(object sender, RoutedEventArgs e)
+    {
+        ShowPage(HealthPage);
+        HealthStatusBarText.Text = "Running Cabinet Intelligence scan...";
+        await RunDashboardScanAsync(showDialog: false);
+    }
+
+    private async void QuickScan_Click(object sender, RoutedEventArgs e)
+    {
+        await RunDashboardScanAsync(showDialog: true);
+    }
+
+    private void DisplayHealthReport(HealthReport report)
+    {
+        HealthPageScoreText.Text = report.OverallScore.ToString();
+        HealthPageStatusText.Text = report.Status;
+        HealthPageSummaryText.Text =
+            $"{report.HealthyCount} checks healthy • {report.AttentionCount} need attention";
+        HealthPageTimeText.Text =
+            $"LAST SCAN: {report.ScanTimeUtc.ToLocalTime():MMM d, yyyy h:mm tt}".ToUpperInvariant();
+
+        HealthCategoriesList.ItemsSource = report.Categories;
+        HealthFindingsList.ItemsSource = report.Findings;
+        FindingCountText.Text = $"{report.Findings.Count} FINDINGS";
+
+        var priority = report.Findings.FirstOrDefault(
+            finding => finding.Severity == HealthSeverity.Critical)
+            ?? report.Findings.FirstOrDefault(
+                finding => finding.Severity == HealthSeverity.Warning);
+
+        if (priority is null)
+        {
+            RecommendationTitleText.Text = "CABINET HEALTHY";
+            RecommendationDetailText.Text =
+                "All evaluated checks passed. No immediate action is required.";
+        }
+        else
+        {
+            RecommendationTitleText.Text = priority.Title.ToUpperInvariant();
+            RecommendationDetailText.Text = priority.Recommendation;
+        }
+
+        _ = RefreshHealthHistoryAsync();
+    }
+
+    private async Task RefreshHealthHistoryAsync()
+    {
+        var history = await _healthHistory.LoadAsync();
+        HealthHistoryList.ItemsSource = history
+            .OrderByDescending(x => x.ScanTimeUtc)
+            .Take(6)
+            .ToArray();
+    }
+
     private void SetActivity(string first, string second, string third, string fourth)
     {
         ActivityDatabaseText.Text = first;

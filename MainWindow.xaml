@@ -45,13 +45,22 @@
                        RenderOptions.BitmapScalingMode="HighQuality"/>
 
                 <!-- Exact navigation/action hotspots. They do not alter the artwork. -->
-                <Button x:Name="DashboardNav" Click="DashboardNav_Click"
+                <Button x:Name="DashboardNav" Click="DashboardNav_Click" ToolTip="Dashboard — Main cabinet overview."
                         HorizontalAlignment="Left" VerticalAlignment="Top"
                         Margin="14,164,0,0" Width="244" Height="58"
                         Background="Transparent" BorderThickness="0" Opacity="0.01"/>
-                <Button x:Name="LibraryNav" Click="LibraryNav_Click"
+                <Button x:Name="LibraryNav" Click="LibraryNav_Click" ToolTip="Games — View and manage your game library."
                         HorizontalAlignment="Left" VerticalAlignment="Top"
                         Margin="15,223,0,0" Width="242" Height="57"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="HealthNav_Click"
+                        ToolTip="Cabinet Health — Review health scores and findings."
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="15,394,0,0" Width="242" Height="56"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="HealthNav_Click"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="649,462,0,0" Width="230" Height="43"
                         Background="Transparent" BorderThickness="0" Opacity="0.01"/>
                 <Button Click="QuickScan_Click"
                         HorizontalAlignment="Left" VerticalAlignment="Top"
@@ -249,5 +258,158 @@
                            Foreground="#6F8EA0" FontSize="11"/>
             </Grid>
         </Viewbox>
+        <!-- CABINET HEALTH SUB-DASHBOARD — v0.5.1 visual lock -->
+        <Viewbox x:Name="HealthPage" Visibility="Collapsed" Stretch="Uniform">
+            <Grid Width="1536" Height="1024" Background="Black">
+                <Image Source="/VisualPinball.CommandCenter;component/Assets/cabinet_health_reference.png"
+                       Width="1536"
+                       Height="1024"
+                       Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <!-- Navigation and actions -->
+                <Button Click="DashboardNav_Click"
+                        ToolTip="Dashboard — Return to the main cabinet overview."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,185,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="LibraryNav_Click"
+                        ToolTip="Games — View, search, and edit your Popper game library."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,251,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Media Manager"
+                        ToolTip="Media — Manage cabinet artwork, videos, and table media."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,317,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Music Center"
+                        ToolTip="Music — Play, organize, and manage cabinet music."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,383,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="HealthNav_Click"
+                        ToolTip="Cabinet Health — Run diagnostics and review system findings."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="21,452,0,0"
+                        Width="164"
+                        Height="84"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="QuickScan_Click"
+                        ToolTip="Scanner &amp; Tools — Open cabinet discovery and maintenance tools."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,541,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Settings"
+                        ToolTip="Settings — Configure Command Center and cabinet paths."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,607,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="DashboardNav_Click"
+                        ToolTip="Return to Dashboard"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="997,64,0,0"
+                        Width="177"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="HealthScan_Click"
+                        ToolTip="Run Health Scan — Recheck cabinet software, folders, database, media, displays, and controllers."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="1192,62,0,0"
+                        Width="304"
+                        Height="66"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="HealthScan_Click"
+                        ToolTip="Run Health Scan"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="978,847,0,0"
+                        Width="506"
+                        Height="55"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="QuickScan_Click"
+                        ToolTip="Open Scanner &amp; Tools"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="978,913,0,0"
+                        Width="506"
+                        Height="55"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <!-- Hidden live controls preserve Sprint 5 intelligence functionality.
+                     A later panel-by-panel sprint will replace the locked artwork with
+                     exact matching live vector controls. -->
+                <StackPanel Visibility="Collapsed">
+                    <TextBlock x:Name="HealthPageScoreText"/>
+                    <TextBlock x:Name="HealthPageStatusText"/>
+                    <TextBlock x:Name="HealthPageSummaryText"/>
+                    <TextBlock x:Name="HealthPageTimeText"/>
+                    <ItemsControl x:Name="HealthCategoriesList"/>
+                    <ItemsControl x:Name="HealthHistoryList"/>
+                    <ListBox x:Name="HealthFindingsList"/>
+                    <TextBlock x:Name="FindingCountText"/>
+                    <TextBlock x:Name="RecommendationTitleText"/>
+                    <TextBlock x:Name="RecommendationDetailText"/>
+                    <TextBlock x:Name="HealthStatusBarText"/>
+                </StackPanel>
+            </Grid>
+        </Viewbox>
+
     </Grid>
 </Window>

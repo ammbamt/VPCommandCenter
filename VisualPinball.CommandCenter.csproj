@@ -11,7 +11,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.7" />
   </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Assets\dashboard_reference.png" />
+    <Resource Include="Assets\cabinet_health_reference.png" />
   </ItemGroup>
+
 </Project>
