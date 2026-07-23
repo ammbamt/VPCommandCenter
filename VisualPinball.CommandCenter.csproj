@@ -7,14 +7,29 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>VisualPinball.CommandCenter</AssemblyName>
     <RootNamespace>VisualPinball.CommandCenter</RootNamespace>
+    <Version>0.6.2.4</Version>
+    <AssemblyVersion>0.6.2.1</AssemblyVersion>
+    <FileVersion>0.6.2.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.7" />
-  </ItemGroup>
+      <Resource Include="Assets\visualpinball_net_logo.png" />
+    <Resource Include="Assets\performance_module_approved.png" />
+    <Resource Include="Assets\performance_reference_locked_v0624.png" />
+</ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\dashboard_reference.png" />
     <Resource Include="Assets\cabinet_health_reference.png" />
   </ItemGroup>
+
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DevelopmentMode>true</DevelopmentMode>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' != 'Debug'">
+    <DevelopmentMode>false</DevelopmentMode>
+  </PropertyGroup>
 
 </Project>
