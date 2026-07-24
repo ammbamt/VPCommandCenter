@@ -1,0 +1,1139 @@
+<Window x:Class="VisualPinball.CommandCenter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ds="clr-namespace:VisualPinball.CommandCenter.DesignSystem.Controls"
+        Title="VisualPinball.net Command Center"
+        Width="1536" Height="1024"
+        MinWidth="1100" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="Black"
+        Foreground="White"
+        FontFamily="Bahnschrift Condensed, Segoe UI">
+
+    <Window.Resources>
+        <DropShadowEffect x:Key="CyanGlow" Color="#00D9FF" BlurRadius="18" ShadowDepth="0" Opacity="0.75"/>
+        <DropShadowEffect x:Key="GreenGlow" Color="#48FF65" BlurRadius="20" ShadowDepth="0" Opacity="0.75"/>
+        <DropShadowEffect x:Key="PurpleGlow" Color="#C64FFF" BlurRadius="18" ShadowDepth="0" Opacity="0.7"/>
+        <DropShadowEffect x:Key="OrangeGlow" Color="#FF9D18" BlurRadius="18" ShadowDepth="0" Opacity="0.75"/>
+
+        <Style x:Key="HudButton" TargetType="Button">
+            <Setter Property="Background" Value="#071927"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#0A74A2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="HudTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#020A12"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#0A5E89"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="9"/>
+            <Setter Property="CaretBrush" Value="#00D9FF"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="Black">
+        <!-- LOCKED MAIN DASHBOARD -->
+        <Viewbox x:Name="DashboardPage" Stretch="Uniform">
+            <Grid Width="1536" Height="1024" Background="Black">
+                <!-- v0.6.2.5 Dashboard navigation naming consistency -->
+                <Border Margin="18,222,1270,732"
+                        Background="#FF020A12"/>
+                <TextBlock Text="GAME MANAGER"
+                           Margin="88,239,0,0"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FFD7E5EC"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+
+                <Border Margin="18,335,1270,619"
+                        Background="#FF020A12"/>
+                <TextBlock Text="MEDIA MANAGER"
+                           Margin="88,352,0,0"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FFD7E5EC"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+
+                <Border Margin="18,278,1270,676"
+                        Background="#FF020A12"/>
+                <TextBlock Text="MUSIC MANAGER"
+                           Margin="88,295,0,0"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FFD7E5EC"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+
+                <Border Margin="18,391,1270,563"
+                        Background="#FF020A12"/>
+                <TextBlock Text="CABINET HEALTH"
+                           Margin="88,408,0,0"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FFD7E5EC"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+
+                <Border Margin="18,447,1270,507"
+                        Background="#FF020A12"/>
+                <TextBlock Text="PERFORMANCE"
+                           Margin="88,464,0,0"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FFD7E5EC"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+
+                <Image Source="/VisualPinball.CommandCenter;component/Assets/dashboard_reference.png"
+                       Width="1536" Height="1024" Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <!-- Exact navigation/action hotspots. They do not alter the artwork. -->
+                <Button x:Name="DashboardNav" Click="DashboardNav_Click" ToolTip="Dashboard — Main cabinet overview."
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="14,164,0,0" Width="244" Height="58"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button x:Name="LibraryNav" Click="LibraryNav_Click" ToolTip="Games — View and manage your game library."
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="15,223,0,0" Width="242" Height="57"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="HealthNav_Click"
+                        ToolTip="Cabinet Health — Review health scores and findings."
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="15,394,0,0" Width="242" Height="56"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="PerformanceNav_Click"
+                        ToolTip="Performance — Launch or attach to VPX and record a play session."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="15,451,0,0"
+                        Width="242"
+                        Height="56"
+                        Background="#D9071724"
+                        BorderBrush="#B800D9FF"
+                        BorderThickness="1"
+                        Foreground="#FFF2FAFF"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Content="⚡    PERFORMANCE">
+                    <Button.Effect>
+                        <DropShadowEffect Color="#FF00D9FF"
+                                          BlurRadius="13"
+                                          ShadowDepth="0"
+                                          Opacity="0.42"/>
+                    </Button.Effect>
+                </Button>
+                <Button Click="HealthNav_Click"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="649,462,0,0" Width="230" Height="43"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="QuickScan_Click"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="15,565,0,0" Width="242" Height="58"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="QuickScan_Click"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="670,809,0,0" Width="207" Height="54"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="Backup_Click"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="1062,757,0,0" Width="135" Height="48"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+                <Button Click="LibraryNav_Click"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="920,813,0,0" Width="135" Height="46"
+                        Background="Transparent" BorderThickness="0" Opacity="0.01"/>
+
+                <!-- Live values are retained for the backend but hidden until each full
+                     panel is rebuilt as a pixel-matched control. -->
+                <StackPanel Visibility="Collapsed">
+                    <TextBlock x:Name="ClockText"/>
+                    <TextBlock x:Name="DateText"/>
+                    <TextBlock x:Name="HealthScoreText"/>
+                    <TextBlock x:Name="HealthStatusText"/>
+                    <TextBlock x:Name="GameCountText"/>
+                    <TextBlock x:Name="VisibleGamesText"/>
+                    <TextBlock x:Name="EmulatorCountText"/>
+                    <TextBlock x:Name="PlaylistCountText"/>
+                    <TextBlock x:Name="DatabaseStateText"/>
+                    <TextBlock x:Name="DatabaseSizeText"/>
+                    <TextBlock x:Name="ComponentsFoundText"/>
+                    <TextBlock x:Name="DatabaseInsightText"/>
+                    <TextBlock x:Name="VpxInsightText"/>
+                    <TextBlock x:Name="MediaInsightText"/>
+                    <TextBlock x:Name="ActivityLine1"/>
+                    <TextBlock x:Name="ActivityLine2"/>
+                    <TextBlock x:Name="ActivityLine3"/>
+                    <TextBlock x:Name="ActivityLine4"/>
+                    <TextBlock x:Name="DatabasePathText"/>
+                    <TextBlock x:Name="ActivityDatabaseText"/>
+                    <TextBlock x:Name="HealthHeadlineText"/>
+                    <TextBlock x:Name="HealthDescriptionText"/>
+                </StackPanel>
+            </Grid>
+        </Viewbox>
+
+        <!-- GAMES SUB-DASHBOARD: SAME LOCKED HUD STYLE -->
+        <Viewbox x:Name="LibraryPage" Visibility="Collapsed" Stretch="Uniform">
+            <Grid Width="1536" Height="1024" Background="Black">
+                <Image Source="/VisualPinball.CommandCenter;component/Assets/dashboard_reference.png"
+                       Width="1536" Height="1024" Stretch="Fill"
+                       Opacity="0.34"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <!-- Preserve exact sidebar and top-bar feel; cover dashboard body -->
+                <Border Margin="274,106,15,29" Background="#01070D"
+                        BorderBrush="#075A80" BorderThickness="1"/>
+                <Border Margin="292,126,32,46" Background="#03101A"
+                        BorderBrush="#0A6B96" BorderThickness="1"/>
+
+                <TextBlock Text="GAME MANAGER" Margin="316,139,0,0"
+                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                           FontSize="35" Foreground="White"/>
+                <TextBlock Text="SEARCH, INSPECT, AND SAFELY EDIT YOUR POPPER DATABASE"
+                           Margin="316,181,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                           FontSize="12" Foreground="#7998AA"/>
+
+                <Button Content="DASHBOARD" Click="DashboardNav_Click"
+                        Style="{StaticResource HudButton}"
+                        Margin="1190,132,0,0" Width="108" Height="40"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                <Button Content="OPEN DATABASE" Click="OpenDatabase_Click"
+                        Style="{StaticResource HudButton}"
+                        Margin="1305,132,0,0" Width="126" Height="40"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                <Button Content="BACKUP" Click="Backup_Click"
+                        Style="{StaticResource HudButton}"
+                        Margin="1438,132,0,0" Width="72" Height="40"
+                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                        BorderBrush="#C64FFF"/>
+
+                <!-- Search + database grid panel -->
+                <Border Margin="313,215,510,66"
+                        Background="#020B13" BorderBrush="#08709C" BorderThickness="1">
+                    <Grid Margin="14">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="48"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource HudTextBox}"
+                                 Height="39" TextChanged="SearchBox_TextChanged"/>
+                        <DataGrid x:Name="GamesGrid" Grid.Row="1" Margin="0,12,0,0"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  SelectionChanged="GamesGrid_SelectionChanged"
+                                  Background="#020A12" Foreground="White"
+                                  BorderBrush="#0A5E89"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="#08283B"
+                                  RowBackground="#04131F"
+                                  AlternatingRowBackground="#061925"
+                                  FontFamily="Segoe UI" FontSize="13">
+                            <DataGrid.Resources>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="#061D2B"/>
+                                    <Setter Property="Foreground" Value="#00D9FF"/>
+                                    <Setter Property="Padding" Value="9"/>
+                                    <Setter Property="BorderBrush" Value="#0A5E89"/>
+                                    <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                </Style>
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="MinHeight" Value="34"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#07324A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#075078"/>
+                                            <Setter Property="Foreground" Value="White"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="GAME" Binding="{Binding GameDisplay}" Width="2*"/>
+                                <DataGridTextColumn Header="YEAR" Binding="{Binding GameYear}" Width="70"/>
+                                <DataGridTextColumn Header="MANUFACTURER" Binding="{Binding Manufact}" Width="145"/>
+                                <DataGridTextColumn Header="ROM" Binding="{Binding ROM}" Width="125"/>
+                                <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category}" Width="140"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Inspector HUD panel -->
+                <Border Margin="1042,215,32,66"
+                        Background="#080819" BorderBrush="#722C9B" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="18">
+                            <TextBlock Text="GAME INSPECTOR" Foreground="#00D9FF" FontSize="13"/>
+                            <TextBlock x:Name="SelectedTitle" Text="SELECT A GAME"
+                                       Foreground="White" FontSize="25" Margin="0,5,0,14"
+                                       TextWrapping="Wrap"/>
+
+                            <TextBlock Text="DISPLAY NAME" Foreground="#7897AA"/>
+                            <TextBox x:Name="DisplayNameBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <TextBlock Text="FILE NAME" Foreground="#7897AA"/>
+                            <TextBox x:Name="FileNameBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,4,0">
+                                    <TextBlock Text="YEAR" Foreground="#7897AA"/>
+                                    <TextBox x:Name="YearBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Text="PLAYERS" Foreground="#7897AA"/>
+                                    <TextBox x:Name="PlayersBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="MANUFACTURER" Foreground="#7897AA"/>
+                            <TextBox x:Name="ManufacturerBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <TextBlock Text="ROM" Foreground="#7897AA"/>
+                            <TextBox x:Name="RomBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <TextBlock Text="CATEGORY" Foreground="#7897AA"/>
+                            <TextBox x:Name="CategoryBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <TextBlock Text="THEME" Foreground="#7897AA"/>
+                            <TextBox x:Name="ThemeBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <TextBlock Text="DESIGNER" Foreground="#7897AA"/>
+                            <TextBox x:Name="DesignerBox" Style="{StaticResource HudTextBox}" Margin="0,3,0,8"/>
+
+                            <TextBlock Text="NOTES" Foreground="#7897AA"/>
+                            <TextBox x:Name="NotesBox" Style="{StaticResource HudTextBox}"
+                                     Height="76" AcceptsReturn="True" TextWrapping="Wrap"
+                                     Margin="0,3,0,10"/>
+
+                            <Button Content="BACK UP AND SAVE CHANGES"
+                                    Click="Save_Click" Height="44"
+                                    Background="#190824" Foreground="White"
+                                    BorderBrush="#C64FFF" BorderThickness="1"
+                                    Effect="{StaticResource PurpleGlow}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <TextBlock x:Name="StatusText" Text="Command Center ready."
+                           Margin="316,973,0,0" Width="900"
+                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                           Foreground="#6F8EA0" FontSize="11"/>
+            </Grid>
+        </Viewbox>
+        <!-- CABINET HEALTH SUB-DASHBOARD — v0.5.1 visual lock -->
+        <Viewbox x:Name="HealthPage" Visibility="Collapsed" Stretch="Uniform">
+            <Grid Width="1536" Height="1024" Background="Black">
+                <Image Source="/VisualPinball.CommandCenter;component/Assets/cabinet_health_reference.png"
+                       Width="1536"
+                       Height="1024"
+                       Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+
+                <!-- v0.5.7: header version replaces redundant top Dashboard button -->
+                <Border Margin="1024,66,401,898"
+                        Width="111"
+                        Height="60"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="#FF01070D"
+                        BorderBrush="#FF08709C"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="VP COMMAND CENTER"
+                                   Foreground="#FF7897AA"
+                                   FontSize="8"
+                                   FontWeight="SemiBold"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="v0.6.1"
+                                   Foreground="#FF00D9FF"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,2,0,0"
+                                   Effect="{StaticResource CyanGlow}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- v0.5.7: cabinet summary replaces duplicate lower-left System Status -->
+                <Border Margin="20,821,1352,39"
+                        Background="#FF020A12"
+                        BorderBrush="#FF075A80"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <Grid Margin="14,13">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="VP COMMANDER"
+                                   Foreground="#FFEAF8FF"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+
+                        <StackPanel Grid.Row="1"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,9,0,0">
+                            <Ellipse Width="8"
+                                     Height="8"
+                                     Fill="#FF48FF65"
+                                     Margin="0,0,7,0">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#FF48FF65"
+                                                      BlurRadius="10"
+                                                      ShadowDepth="0"
+                                                      Opacity="0.85"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock Text="CONNECTED"
+                                       Foreground="#FF48FF65"
+                                       FontSize="12"
+                                       FontWeight="Bold"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2"
+                                   x:Name="SidebarHealthSummaryText"
+                                   Text="HEALTH: --"
+                                   Foreground="#FF00D9FF"
+                                   FontSize="11"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,12,0,0"/>
+
+                        <TextBlock Grid.Row="3"
+                                   x:Name="SidebarDatabaseSummaryText"
+                                   Text="DATABASE: CHECKING"
+                                   Foreground="#FF9BB5C4"
+                                   FontSize="9"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,7,0,0"/>
+
+                        <TextBlock Grid.Row="4"
+                                   x:Name="SidebarLastScanSummaryText"
+                                   Text="LAST SCAN: NEVER"
+                                   Foreground="#FF55788D"
+                                   FontSize="9"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Bottom"
+                                   Margin="0,7,0,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- Navigation and actions -->
+                <Button Click="DashboardNav_Click"
+                        ToolTip="Dashboard — Return to the main cabinet overview."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,185,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="LibraryNav_Click"
+                        ToolTip="Games — View, search, and edit your Popper game library."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,251,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Media Manager"
+                        ToolTip="Media — Manage cabinet artwork, videos, and table media."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,317,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Music Manager"
+                        ToolTip="Music — Play, organize, and manage cabinet music."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,383,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="HealthNav_Click"
+                        ToolTipService.InitialShowDelay="350"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="21,452,0,0"
+                        Width="164"
+                        Height="84"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01">
+                    <Button.ToolTip>
+                        <ToolTip>
+                            <ds:HoverHelpCard Title="CABINET HEALTH"
+                                              Status="CONNECTED"
+                                              Description="Analyzes the major software, database, media, display, and controller components of this cabinet."
+                                              Guidance="Healthy means all evaluated checks are operating as expected. Attention means the cabinet remains usable but a review is recommended."
+                                              Footer="Click to open Cabinet Health."/>
+                        </ToolTip>
+                    </Button.ToolTip>
+                </Button>
+
+                <Button Click="QuickScan_Click"
+                        ToolTipService.InitialShowDelay="350"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,600,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01">
+                    <Button.ToolTip>
+                        <ToolTip>
+                            <ds:HoverHelpCard Title="SCANNER &amp; TOOLS"
+                                              Status="AVAILABLE"
+                                              Description="Locates cabinet software and prepares maintenance tools for future repair workflows."
+                                              Guidance="Use this module when a component is missing, moved, or not detected automatically."
+                                              Footer="Click to open Scanner &amp; Tools."/>
+                        </ToolTip>
+                    </Button.ToolTip>
+                </Button>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Settings"
+                        ToolTip="Settings — Configure Command Center and cabinet paths."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="36,666,0,0"
+                        Width="148"
+                        Height="64"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="PerformanceNav_Click"
+                        ToolTip="Performance — Launch, attach, and measure VPX sessions."
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="22,536,0,0"
+                        Width="163"
+                        Height="57"
+                        Background="#E6071724"
+                        BorderBrush="#FF00D9FF"
+                        BorderThickness="1"
+                        Foreground="#FFF2FAFF"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Content="⚡  PERFORMANCE">
+                    <Button.Effect>
+                        <DropShadowEffect Color="#FF00D9FF"
+                                          BlurRadius="12"
+                                          ShadowDepth="0"
+                                          Opacity="0.45"/>
+                    </Button.Effect>
+                </Button>
+
+                <Button Click="HealthScan_Click"
+                        ToolTipService.InitialShowDelay="350"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="1192,62,0,0"
+                        Width="304"
+                        Height="66"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01">
+                    <Button.ToolTip>
+                        <ToolTip>
+                            <ds:HoverHelpCard Title="RUN HEALTH SCAN"
+                                              Status="READY"
+                                              Description="Rechecks cabinet paths, VPX, Popper, database access, media, B2S, VPinMAME, and DOF."
+                                              Guidance="The scan updates findings, recommendations, and local health history without changing cabinet files."
+                                              Footer="Click to begin a read-only scan."/>
+                        </ToolTip>
+                    </Button.ToolTip>
+                </Button>
+
+                <!-- Quick Actions replaces the duplicate secondary scan button.
+                     The upper-right Run Health Scan remains the single primary action. -->
+                <Border Margin="969,835,28,42"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Background="#F207090C"
+                        BorderBrush="#D9FF9D18"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="13">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#FF9D18"
+                                          BlurRadius="18"
+                                          ShadowDepth="0"
+                                          Opacity="0.34"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="27"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid>
+                            <TextBlock Text="QUICK ACTIONS"
+                                       Foreground="#FFFFB442"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="HEALTH MODULE"
+                                       Foreground="#8A7898AA"
+                                       FontSize="9"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <UniformGrid Grid.Row="1"
+                                     Rows="2"
+                                     Columns="2"
+                                     Margin="0,8,0,0">
+                            <Button Click="QuickScan_Click"
+                                    Margin="4"
+                                    Background="#E6061722"
+                                    BorderBrush="#FF00D9FF"
+                                    BorderThickness="1"
+                                    Foreground="#FFF2FAFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Content="⚙  SCANNER &amp; TOOLS">
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <ds:HoverHelpCard Title="SCANNER &amp; TOOLS"
+                                                          Status="AVAILABLE"
+                                                          Description="Runs cabinet discovery and opens the maintenance workflow for software, paths, and components."
+                                                          Guidance="Use this when a cabinet component was moved, replaced, or not detected automatically."
+                                                          Footer="Click to run Scanner &amp; Tools."/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
+
+                            <Button Click="ExportHealthReport_Click"
+                                    Margin="4"
+                                    Background="#E60C0A18"
+                                    BorderBrush="#FFC64FFF"
+                                    BorderThickness="1"
+                                    Foreground="#FFF2FAFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Content="▤  EXPORT REPORT">
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <ds:HoverHelpCard Title="EXPORT HEALTH REPORT"
+                                                          Status="READY"
+                                                          Description="Creates a portable text report containing the current health score, findings, and recommendations."
+                                                          Guidance="Reports are useful when requesting help or keeping a cabinet maintenance record."
+                                                          Footer="Click to choose where to save the report."/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
+
+                            <Button Click="Backup_Click"
+                                    Margin="4"
+                                    Background="#E6061722"
+                                    BorderBrush="#FF00D9FF"
+                                    BorderThickness="1"
+                                    Foreground="#FFF2FAFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Content="◉  BACKUP DATABASE">
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <ds:HoverHelpCard Title="BACKUP DATABASE"
+                                                          Status="PROTECTED"
+                                                          Description="Creates a timestamped safety copy of the connected PinUP Popper database."
+                                                          Guidance="Back up before bulk edits, imports, upgrades, or significant cabinet changes."
+                                                          Footer="Click to create a database backup."/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
+
+                            <Button Click="ViewHealthHistory_Click"
+                                    Margin="4"
+                                    Background="#E60C0A18"
+                                    BorderBrush="#FFC64FFF"
+                                    BorderThickness="1"
+                                    Foreground="#FFF2FAFF"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Cursor="Hand"
+                                    Content="↗  VIEW FULL HISTORY">
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <ds:HoverHelpCard Title="HEALTH HISTORY"
+                                                          Status="LOCAL"
+                                                          Description="Shows recent health scores and the number of findings that needed attention."
+                                                          Guidance="Use history to confirm whether cabinet maintenance is improving reliability over time."
+                                                          Footer="Click to review recent scans."/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
+                        </UniformGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Existing history artwork button also opens the local history summary. -->
+                <Button Click="ViewHealthHistory_Click"
+                        ToolTip="View Full Health History"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="1043,426,0,0"
+                        Width="445"
+                        Height="62"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+
+                <!-- v0.6.1: live scroll layer aligned to the approved Health Findings panel -->
+                <Grid Margin="214,570,585,80"
+                      Background="Transparent">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="VisibleFindingCountText"
+                               Text="0 FINDINGS"
+                               Foreground="#FF00D9FF"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Right"
+                               Margin="0,0,20,7"/>
+
+                    <ListBox x:Name="VisibleHealthFindingsList"
+                             Grid.Row="1"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Foreground="White"
+                             Padding="0"
+                             ScrollViewer.VerticalScrollBarVisibility="Visible"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.CanContentScroll="True">
+                        <ListBox.Resources>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Focusable" Value="False"/>
+                            </Style>
+
+                            <Style TargetType="ScrollBar">
+                                <Setter Property="Width" Value="10"/>
+                                <Setter Property="Background" Value="#22071726"/>
+                                <Setter Property="Foreground" Value="#FF6C35C5"/>
+                                <Setter Property="Opacity" Value="0.9"/>
+                            </Style>
+                        </ListBox.Resources>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,13,8"
+                                        Padding="11,8"
+                                        Background="#73030D16"
+                                        BorderBrush="#7A27556D"
+                                        BorderThickness="1"
+                                        CornerRadius="2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="42"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="118"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Width="29"
+                                                Height="29"
+                                                CornerRadius="14"
+                                                BorderBrush="#FF00D9FF"
+                                                BorderThickness="1"
+                                                Background="#1800D9FF"
+                                                VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding StatusIcon}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="#FF00D9FF"
+                                                       FontSize="16"/>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Category}"
+                                                           Foreground="#FF00D9FF"
+                                                           FontSize="9"
+                                                           FontWeight="SemiBold"
+                                                           Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding Title}"
+                                                           Foreground="#FFF7FBFF"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"/>
+                                            </StackPanel>
+
+                                            <TextBlock Text="{Binding Detail}"
+                                                       Foreground="#E091AABA"
+                                                       FontSize="10"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,3,6,0"/>
+
+                                            <TextBlock Text="{Binding Recommendation}"
+                                                       Foreground="#D0C6A8D0"
+                                                       FontSize="9"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,3,6,0"/>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding StatusText}"
+                                                   Foreground="#FF48FF65"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Top"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+                <!-- Hidden live controls preserve Sprint 5 intelligence functionality.
+                     A later panel-by-panel sprint will replace the locked artwork with
+                     exact matching live vector controls. -->
+                <StackPanel Visibility="Collapsed">
+                    <TextBlock x:Name="HealthPageScoreText"/>
+                    <TextBlock x:Name="HealthPageStatusText"/>
+                    <TextBlock x:Name="HealthPageSummaryText"/>
+                    <TextBlock x:Name="HealthPageTimeText"/>
+                    <ItemsControl x:Name="HealthCategoriesList"/>
+                    <ItemsControl x:Name="HealthHistoryList"/>
+                    <ListBox x:Name="HealthFindingsList"/>
+                    <TextBlock x:Name="FindingCountText"/>
+                    <TextBlock x:Name="RecommendationTitleText"/>
+                    <TextBlock x:Name="RecommendationDetailText"/>
+                    <TextBlock x:Name="HealthStatusBarText"/>
+                </StackPanel>
+            </Grid>
+        </Viewbox>
+
+        <!-- PERFORMANCE MODULE v0.6.0 -->
+        <!-- PERFORMANCE MODULE — locked approved visual with functional overlays -->
+        <!-- PERFORMANCE MODULE v0.6.2.4 — locked approved visual -->
+        <Viewbox x:Name="PerformancePage"
+                 Visibility="Collapsed"
+                 Stretch="Uniform">
+            <Grid Width="1536"
+                  Height="1024"
+                  Background="#02060C">
+
+                <Image Source="/VisualPinball.CommandCenter;component/Assets/performance_reference_locked_v0624.png"
+                       Width="1536"
+                       Height="1024"
+                       Stretch="Fill"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <!-- Functional left navigation hotspots -->
+                <Button Click="DashboardNav_Click"
+                        ToolTip="Return to Dashboard"
+                        Margin="8,242,0,0"
+                        Width="214"
+                        Height="51"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="LibraryNav_Click"
+                        ToolTip="Open Game Manager"
+                        Margin="8,294,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Media Manager"
+                        ToolTip="Open Media Manager"
+                        Margin="8,346,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Music Manager"
+                        ToolTip="Open Music Manager"
+                        Margin="8,398,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="HealthNav_Click"
+                        ToolTip="Open Cabinet Health"
+                        Margin="8,450,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="PerformanceNav_Click"
+                        ToolTip="Performance"
+                        Margin="8,502,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="QuickScan_Click"
+                        ToolTip="Open Tools"
+                        Margin="8,554,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <Button Click="ComingSoon_Click"
+                        Tag="Settings"
+                        ToolTip="Open Settings"
+                        Margin="8,606,0,0"
+                        Width="214"
+                        Height="52"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <!-- Launch Through PinUP Popper -->
+                <Button Click="LaunchThroughPopper_Click"
+                        ToolTip="Launch PinUP Popper, choose a table normally, and begin monitoring when VPX starts."
+                        Margin="269,416,0,0"
+                        Width="194"
+                        Height="64"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <!-- Selected table from Game Manager database -->
+                <ComboBox x:Name="PerformanceGameCombo"
+                          Margin="495,312,0,0"
+                          Width="187"
+                          Height="42"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          DisplayMemberPath="GameDisplay"
+                          Background="#FF07111E"
+                          Foreground="#FFF4FAFD"
+                          BorderBrush="#FFC64FFF"
+                          BorderThickness="1"
+                          Padding="9,0"
+                          FontSize="12"
+                          ToolTip="Choose a table from the Game Manager database."/>
+
+                <Button Click="LaunchSelectedTable_Click"
+                        ToolTip="Launch the selected VPX table directly."
+                        Margin="495,389,0,0"
+                        Width="187"
+                        Height="66"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <!-- Attach to current VPX session -->
+                <Button Click="AttachCurrentVpx_Click"
+                        ToolTip="Attach to an already-running VPX game."
+                        Margin="710,368,0,0"
+                        Width="173"
+                        Height="68"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Opacity="0.01"/>
+
+                <!-- Live session readings -->
+                <TextBlock x:Name="PerformanceCpuText"
+                           Text="--%"
+                           Margin="1016,183,0,0"
+                           Width="102"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF48FF65"
+                           FontSize="30"
+                           FontWeight="Bold"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="PerformanceCpuDetailText"
+                           Text="--%"
+                           Margin="1018,221,0,0"
+                           Width="100"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF9AB1BE"
+                           FontSize="9"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="PerformanceMemoryText"
+                           Text="-- MB"
+                           Margin="1017,416,0,0"
+                           Width="105"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF00D9FF"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="PerformanceStateText"
+                           Text="MONITORING INACTIVE"
+                           Margin="1330,102,0,0"
+                           Width="184"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF9AB1BE"
+                           FontSize="10"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="PerformanceSessionStatusText"
+                           Text="READY TO START"
+                           Margin="774,948,0,0"
+                           Width="250"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF9AB1BE"
+                           FontSize="10"
+                           TextAlignment="Center"/>
+
+                <!-- Results -->
+                <TextBlock x:Name="ResultAverageCpuText"
+                           Text="--%"
+                           Margin="307,620,0,0"
+                           Width="100"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF48FF65"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="ResultPeakCpuText"
+                           Text="Peak --%"
+                           Margin="307,655,0,0"
+                           Width="100"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF9AB1BE"
+                           FontSize="9"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="ResultAverageMemoryText"
+                           Text="-- MB"
+                           Margin="1062,620,0,0"
+                           Width="112"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FFC64FFF"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="ResultPeakMemoryText"
+                           Text="Peak -- MB"
+                           Margin="1062,655,0,0"
+                           Width="112"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF9AB1BE"
+                           FontSize="9"
+                           TextAlignment="Center"/>
+
+                <TextBlock x:Name="ResultDurationText"
+                           Text="00:00:00"
+                           Margin="1371,415,0,0"
+                           Width="135"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Foreground="#FF00D9FF"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           TextAlignment="Center"/>
+
+                <!-- Existing code-behind fields retained -->
+                <StackPanel Visibility="Collapsed">
+                    <Button x:Name="CancelPerformanceButton"
+                            Click="CancelPerformance_Click"
+                            IsEnabled="False"/>
+                    <TextBlock x:Name="PerformanceTableText"/>
+                    <TextBlock x:Name="PerformanceModeText"/>
+                    <TextBlock x:Name="PerformanceExplanationText"/>
+                    <TextBlock x:Name="PerformanceResultStateText"/>
+                    <TextBlock x:Name="PerformanceStatusBarText"/>
+                </StackPanel>
+            </Grid>
+        </Viewbox>
+
+    </Grid>
+</Window>
